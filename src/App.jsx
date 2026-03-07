@@ -21,7 +21,7 @@ const sectionsData = [
     title: 'Вход в комнату',
     text: 'Общий обзор пространства от двери. Подходит для первого впечатления и короткого описания планировки.',
     camera: {
-      position: [20, 20, 20],
+      position: [25, 25, 25],
       lookAt: [0, 0, 0],
     },
   },
@@ -30,8 +30,8 @@ const sectionsData = [
     title: 'Левый угол',
     text: 'Фокус на левой части комнаты. Здесь можно разместить особенности мебели, освещения или декора.',
     camera: {
-      position: [9, 4, 6],
-      lookAt: [2, 2, 1],
+      position: [7, 3, 11],
+      lookAt: [2, 2, -1],
     },
   },
   {
@@ -39,8 +39,8 @@ const sectionsData = [
     title: 'Зона у окна',
     text: 'Акцент на естественном освещении и фактурах поверхностей. Секция подходит для визуального сторителлинга.',
     camera: {
-      position: [1, 2,6],
-      lookAt: [-4, 4, -0.3],
+      position: [1, 3,15],
+      lookAt: [-4, 4, 1],
     },
   },
   {
@@ -48,8 +48,8 @@ const sectionsData = [
     title: 'Финальный ракурс',
     text: 'Итоговый угол камеры для завершения скролл-путешествия по комнате.',
     camera: {
-      position: [0, 5,9],
-      lookAt: [0, 5, -3],
+      position: [-5, 3,2],
+      lookAt: [-1, 2.9, -2],
     },
   },
 ]
@@ -57,6 +57,8 @@ const sectionsData = [
 function App() {
   const [scrollProgress, setScrollProgress] = useState(0)
   const [activeSectionIndex, setActiveSectionIndex] = useState(0)
+  const [centerSectionIndex, setCenterSectionIndex] = useState(0)
+  const [isCenterIndicatorVisible, setIsCenterIndicatorVisible] = useState(true)
   const sectionRefs = useRef([])
 
   const sections = useMemo(() => sectionsData, [])
@@ -78,14 +80,24 @@ function App() {
   }, [scrollProgress, sections])
 
   useEffect(() => {
+    const centerVisibilityWindow = 0.08
+
     const onScroll = () => {
       const viewportHeight = window.innerHeight
       const rawProgress = viewportHeight > 0 ? window.scrollY / viewportHeight : 0
       const nextProgress = Math.max(0, Math.min(sections.length - 1, rawProgress))
+      const nearestCenterIndex = Math.round(nextProgress)
+      const distanceToCenter = Math.abs(nextProgress - nearestCenterIndex)
 
       setScrollProgress((current) =>
         Math.abs(current - nextProgress) < 0.0001 ? current : nextProgress,
       )
+
+      setCenterSectionIndex((current) =>
+        current === nearestCenterIndex ? current : nearestCenterIndex,
+      )
+
+      setIsCenterIndicatorVisible(distanceToCenter <= centerVisibilityWindow)
     }
 
     onScroll()
@@ -145,6 +157,10 @@ function App() {
       </div>
 
       <div className="sectionsOverlay">
+        <div className={`sectionTopIndicator ${isCenterIndicatorVisible ? 'visible' : ''}`}>
+          <h1>{`Секция ${centerSectionIndex + 1}`}</h1>
+        </div>
+
         <div className="fixedCardLayer">
           <div className="sectionCard sectionCard-enter" key={activeSection.id}>
             <p className="sectionIndex">Секция {activeSectionIndex + 1}</p>

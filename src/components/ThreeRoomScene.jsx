@@ -75,7 +75,12 @@ function createRoomFallback() {
   return room
 }
 
-export default function ThreeRoomScene({ cameraPreset, modelPath = '/models/Room.glb' }) {
+export default function ThreeRoomScene({
+  cameraPreset,
+  modelPath = '/models/Room.glb',
+  onLoadProgress,
+  onSceneReady,
+}) {
   const containerRef = useRef(null)
   const targetRef = useRef(cameraPreset)
 
@@ -87,6 +92,9 @@ export default function ThreeRoomScene({ cameraPreset, modelPath = '/models/Room
     if (!containerRef.current) {
       return undefined
     }
+
+    onLoadProgress?.(0)
+    onSceneReady?.(false)
 
     const container = containerRef.current
     const initialTarget = targetRef.current
@@ -155,12 +163,23 @@ export default function ThreeRoomScene({ cameraPreset, modelPath = '/models/Room
           })
         })
         scene.add(roomObject)
+        onLoadProgress?.(100)
+        onSceneReady?.(true)
       },
-      undefined,
+      (event) => {
+        if (!event || !event.total) {
+          return
+        }
+
+        const percent = Math.min(100, Math.round((event.loaded / event.total) * 100))
+        onLoadProgress?.(percent)
+      },
       (error) => {
         console.error(`Failed to load GLB model: ${modelPath}`, error)
         roomObject = createRoomFallback()
         scene.add(roomObject)
+        onLoadProgress?.(100)
+        onSceneReady?.(true)
       },
     )
 
@@ -224,7 +243,7 @@ export default function ThreeRoomScene({ cameraPreset, modelPath = '/models/Room
         container.removeChild(renderer.domElement)
       }
     }
-  }, [modelPath])
+  }, [modelPath, onLoadProgress, onSceneReady])
 
   return (
     <div className="threeSceneWrap">

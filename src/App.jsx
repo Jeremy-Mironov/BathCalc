@@ -59,6 +59,8 @@ function App() {
   const [activeSectionIndex, setActiveSectionIndex] = useState(0)
   const [centerSectionIndex, setCenterSectionIndex] = useState(0)
   const [isCenterIndicatorVisible, setIsCenterIndicatorVisible] = useState(true)
+  const [modelLoadProgress, setModelLoadProgress] = useState(0)
+  const [isSceneReady, setIsSceneReady] = useState(false)
   const sectionRefs = useRef([])
 
   const sections = useMemo(() => sectionsData, [])
@@ -153,8 +155,27 @@ function App() {
   return (
     <div className="page">
       <div className="sceneLayer">
-        <ThreeRoomScene cameraPreset={cameraPreset} modelPath={roomModelUrl} />
+        <ThreeRoomScene
+          cameraPreset={cameraPreset}
+          modelPath={roomModelUrl}
+          onLoadProgress={setModelLoadProgress}
+          onSceneReady={setIsSceneReady}
+        />
       </div>
+
+      {!isSceneReady && (
+        <div className="loadingOverlay" aria-live="polite">
+          <div className="loadingPanel">
+            <p>{`Загрузка модели: ${modelLoadProgress}%`}</p>
+            <div className="loadingBarTrack">
+              <div
+                className="loadingBarFill"
+                style={{ width: `${modelLoadProgress}%` }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="sectionsOverlay">
         <div className={`sectionTopIndicator ${isCenterIndicatorVisible ? 'visible' : ''}`}>
